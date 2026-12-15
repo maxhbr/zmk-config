@@ -1,4 +1,5 @@
 /firmware
+/firmware-old/
 .west
 modules/
 zephyr/
