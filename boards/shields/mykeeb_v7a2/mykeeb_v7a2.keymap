@@ -21,7 +21,6 @@
 
 #define CAPS_MACRO(name,key) \
     name: name { \
-            label = ZMK_MACRO_STRINGIFY(ZM_ ## name); \
             compatible = "zmk,behavior-macro"; \
             #binding-cells = <0>; \
             bindings = <&macro_press &kp CAPS> , <&macro_tap &kp key >  , <&macro_release &kp CAPS> ; \
