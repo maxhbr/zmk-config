@@ -1,6 +1,10 @@
 /firmware
+/firmware-old/
 .west
 modules/
-zephyr/
+zephyr/*
+!zephyr/module.yml
 zmk/
 *-build/
+
+/zmk-workspace/

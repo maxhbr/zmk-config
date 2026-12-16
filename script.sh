@@ -56,17 +56,17 @@ west_build() {
 
     local BUILD_DIR="${ROOT}/${SHIELD}-${BOARD}-build"
 
-    cd "$ROOT"
+    cd "${ROOT}/zmk-workspace"
     (set -x;
      west-arm build \
         -p auto \
         -d "${BUILD_DIR}" \
-        -s "$ROOT/zmk/app" \
+        -s "${ROOT}/zmk-workspace/zmk/app" \
         -b "$BOARD" \
         -- \
         -DZMK_CONFIG="$CONFIG" \
         -DSHIELD="$SHIELD" \
-        -DBOARD_ROOT="$CONFIG"
+        -DZMK_EXTRA_MODULES="$ROOT"
     )
 
     # mkdir -p "$OUT"
@@ -117,11 +117,21 @@ if [[ $# -eq 0 ]]; then
     help
     exit 1
 elif [[ "$1" == "init" ]]; then
-    cd "$ROOT"
+    # Build in a separate workspace like CI does: the repo root is a Zephyr
+    # module (zephyr/module.yml), so the west-managed zephyr/ checkout must
+    # not live inside the repository itself. west init -l always makes the
+    # workspace the parent of the manifest dir, so copy config/ into the
+    # workspace first (same as the CI workflow does).
+    ws="${ROOT}/zmk-workspace"
+    mkdir -p "${ws}/config"
+    cp -R "${CONFIG}/." "${ws}/config/"
+    cd "${ws}"
     west init -l ./config
     west update
     west zephyr-export
 elif [[ "$1" == "update" ]]; then
+    cp -R "${CONFIG}/." "${ROOT}/zmk-workspace/config/"
+    cd "${ROOT}/zmk-workspace"
     west update
 elif [[ "$1" == "build" ]]; then
     shift
