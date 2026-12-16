@@ -39,6 +39,10 @@
 //┃    based on https://github.com/urob/zmk-config/blob/main/config/mouse.dtsi,  ┃
 //┃    ported to the upstream API (see docs/docs/keymaps/behaviors/            ┃
 //┃    mouse-emulation.md in the zmk repo)                                      ┃
+//┃
+//┃    With CONFIG_ZMK_POINTING_SMOOTH_SCROLLING the wheel carries HID          ┃
+//┃    resolution multipliers, so scroll bindings use the same MOVE_* scale     ┃
+//┃    as pointer movement (upstream recommends this over tiny SCRL_*).          ┃
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1250  // default: 600
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 100   // default: 10
 #include <dt-bindings/zmk/pointing.h>
@@ -47,12 +51,14 @@
   acceleration-exponent = <1>;      // default: 1
   time-to-max-speed-ms = <1500>;    // default: 300
   delay-ms = <0>;                   // default: 0
+  trigger-period-ms = <8>;          // default: 16 (fork used a 8ms tick)
 };
 
 &msc {
   acceleration-exponent = <1>;      // tuned; upstream default: 0
   time-to-max-speed-ms = <5000>;    // default: 300
   delay-ms = <0>;                   // default: 0
+  trigger-period-ms = <8>;          // default: 16 (fork used a 8ms tick)
 };
 
 #define U_BTN1 &mkp MB1
