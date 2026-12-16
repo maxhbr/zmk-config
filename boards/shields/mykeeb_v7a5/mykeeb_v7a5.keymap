@@ -39,20 +39,50 @@
 //┃    based on https://github.com/urob/zmk-config/blob/main/config/mouse.dtsi,  ┃
 //┃    ported to the upstream API (see docs/docs/keymaps/behaviors/            ┃
 //┃    mouse-emulation.md in the zmk repo)                                      ┃
+//┃
+//┃    With CONFIG_ZMK_POINTING_SMOOTH_SCROLLING the wheel carries HID          ┃
+//┃    resolution multipliers, so scroll bindings use the same MOVE_* scale     ┃
+//┃    as pointer movement (upstream recommends this over tiny SCRL_*).          ┃
+//┃
+//┃    On the MISC layer (which holds the mouse keys) scaler input            ┃
+//┃    processors slow movement and scrolling to 1/4 speed for precision        ┃
+//┃    aiming (pattern from caksoylar/urob configs).                           ┃
+#define BASE 0
+#define NAV  1
+#define MISC 2
+// #define SYMB 3
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1250  // default: 600
-#define ZMK_POINTING_DEFAULT_SCRL_VAL 100   // default: 10
 #include <dt-bindings/zmk/pointing.h>
+#include <input/processors.dtsi>
 
 &mmv {
   acceleration-exponent = <1>;      // default: 1
   time-to-max-speed-ms = <1500>;    // default: 300
   delay-ms = <0>;                   // default: 0
+  trigger-period-ms = <8>;          // default: 16 (fork used a 8ms tick)
 };
 
 &msc {
   acceleration-exponent = <1>;      // tuned; upstream default: 0
   time-to-max-speed-ms = <5000>;    // default: 300
   delay-ms = <0>;                   // default: 0
+  trigger-period-ms = <8>;          // default: 16 (fork used a 8ms tick)
+};
+
+// Precision mode: while the MISC layer (mouse keys) is active, scale
+// movement and scrolling down to 1/4 speed (see docs/docs/keymaps/input-processors)
+&mmv_input_listener {
+  precision {
+    layers = <MISC>;
+    input-processors = <&zip_xy_scaler 1 4>;
+  };
+};
+
+&msc_input_listener {
+  precision {
+    layers = <MISC>;
+    input-processors = <&zip_scroll_scaler 1 4>;
+  };
 };
 
 #define U_BTN1 &mkp MB1
@@ -62,18 +92,14 @@
 #define U_MS_D &mmv MOVE_DOWN
 #define U_MS_L &mmv MOVE_LEFT
 #define U_MS_R &mmv MOVE_RIGHT
-#define U_WH_U &msc SCRL_UP
-#define U_WH_D &msc SCRL_DOWN
-#define U_WH_L &msc SCRL_LEFT
-#define U_WH_R &msc SCRL_RIGHT
+#define U_WH_U &msc MOVE_UP
+#define U_WH_D &msc MOVE_DOWN
+#define U_WH_L &msc MOVE_LEFT
+#define U_WH_R &msc MOVE_RIGHT
 //┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 //┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-//┃    layers                                                                    ┃
-#define BASE 0
-#define NAV  1
-#define MISC 2
-// #define SYMB 3
+//┃    layers (BASE/NAV/MISC defined above, before the mouse section)           ┃
 //┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 &sl {
@@ -235,7 +261,7 @@
   ___       XXX        &kp PTAB   &kp PG_UP  &kp TAB    XXX        ___      /*┣━━━━━━━━━━┓       ┏━━━━━━━*/ ___        U_WH_U     U_MS_L     U_MS_U     U_MS_R     XXX        &kp F12
   ___       XXX        &kp NTAB   &kp PG_DN  &kp INS    XXX        ___        ___      /*┃*/     ___        ___        U_WH_D     U_MS_L     U_MS_D     U_MS_R     XXX        ___   
 //┣━━━━━━━━━╋━━━┳━━━━━━┻━━━━━━━┳━━┻━━━━━━━━━━┻┳━━━━━━━━━┻━━━━┳━━━━━┻━━━━━━━━┳━┻━━━━━━━━━━┻━┓   ┏━┻━━━━━━━━━━┻━┳━━━━━━━━┻━━━━━┳━━━━┻━━━━━━━━━┳┻━━━━━━━━━━┻━━┳━━━━━━━┻━━━━━━┳━━━╋━━━━━━━━━┫
-  ___           ___            U_BTN1         U_BTN2         U_BTN3         &to BASE     /*┃*/ &to BASE       U_BTN3         U_BTN2         U_BTN1         ___                ___   
+  ___           ___            U_BTN1         U_BTN2         U_BTN3         &to BASE     /*┃*/ &to BASE       U_BTN3         U_BTN2         U_BTN1         &studio_unlock      ___   
 //┗━━━━━━━━━┛   ┗━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┛   ┗━━━━━━━━━┛
             >;
         };

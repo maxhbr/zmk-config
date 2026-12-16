@@ -6,6 +6,7 @@ url: https://github.com/maxhbr/zmk-stuff/tree/main/mykeeb/rev7
 requires: [seeeduino_xiao_ble]
 features:
   - keys
+  - studio
 siblings:
   - mykeeb_v7a5_left
   - mykeeb_v7a5_right
