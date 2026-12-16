@@ -6,13 +6,10 @@
 
 #include <dt-bindings/zmk/matrix_transform.h>
 
-/* Physical layout for ZMK Studio (see mykeeb_v7a5-layouts.dtsi) */
-#include "mykeeb_v7a5-layouts.dtsi"
-
 / {
     chosen {
         zmk,kscan = &kscan0;
-        zmk,physical-layout = &mykeeb_v7a5_physical_layout;
+        zmk,matrix_transform = &default_transform;
     };
 
     default_transform: keymap_transform_0 {
@@ -29,13 +26,8 @@
 //┗━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━┛   ┗━━━━━━━━━━┛
         >;
     };
-};
 
-&mykeeb_v7a5_physical_layout {
-    transform = <&default_transform>;
-};
 
-/ {
     kscan0: kscan_0 {
         compatible = "zmk,kscan-gpio-matrix";
         label = "KSCAN";
