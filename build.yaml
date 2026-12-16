@@ -20,8 +20,13 @@
 ---
 include:
   # mykeeb v7a5 split (seeeduino xiao ble)
+  # The central/left half gets ZMK Studio support (USB CDC-ACM RPC endpoint);
+  # the snippet forces all behaviors to be built, which costs flash, so it is
+  # not applied to the peripheral.
   - board: seeeduino_xiao_ble
     shield: mykeeb_v7a5_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
   - board: seeeduino_xiao_ble
     shield: mykeeb_v7a5_right
   # taira split (nice_nano_v2)
