@@ -43,15 +43,17 @@
 //┃    With CONFIG_ZMK_POINTING_SMOOTH_SCROLLING the wheel carries HID          ┃
 //┃    resolution multipliers, so the scroll bindings must use MOVE-scale        ┃
 //┃    speed. The SCRL_* defines have the correct wheel signs (up = +Y,          ┃
-//┃    opposite of pointer MOVE_*), so keep them and raise the scroll default    ┃
-//┃    to the move value instead.                                                ┃
+//┃    opposite of pointer MOVE_*), so keep them. Scroll runs at 1/4 of          ┃
+//┃    the move value: the speed the scroll had while the 1/4 precision          ┃
+//┃    scalers were still in effect (569a644 removed them from pointer          ┃
+//┃    movement to fix its speed regression).                                    ┃
 
 #define BASE 0
 #define NAV  1
 #define MISC 2
 // #define SYMB 3
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1250  // default: 600
-#define ZMK_POINTING_DEFAULT_SCRL_VAL ZMK_POINTING_DEFAULT_MOVE_VAL
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 312    // 1250/4: scroll at 1/4 of move speed
 #include <dt-bindings/zmk/pointing.h>
 
 &mmv {
