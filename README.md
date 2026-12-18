@@ -74,8 +74,9 @@ Manual steps:
    need a working keyboard, so the reset button is the reliable route.
 2. Copy the matching `zmk.uf2` to the drive; the board reboots when done.
 
-Automated (waits for the `XIAO-SENSE` drive, mounts, copies, unmounts;
-recipes run from the repo root regardless of your current directory):
+Automated (waits for the `XIAO-SENSE` drive, mounts, copies; the
+board reboots itself once the file lands — recipes run from the
+repo root regardless of your current directory):
 
 ```console
 $ just flash firmware/mykeeb_v7a5_left-seeeduino_xiao_ble-zmk.uf2
