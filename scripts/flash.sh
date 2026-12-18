@@ -38,11 +38,17 @@ while sleep 1; do
         (
             set -x
             udisksctl mount -b "$dev"
+            # resolve to the real device node: the by-label symlink dies as
+            # soon as the bootloader reboots the board
             mnt="$(findmnt -nr -o target -S "$dev")"
+            real_dev="$(findmnt -nr -o source -S "$dev")"
             cp "$firmware" "$mnt"
         )
         sync
-        udisksctl unmount -b "$dev"
+        # best-effort unmount: the UF2 bootloader reboots the board the
+        # moment the copy completes, so the device is usually already gone
+        udisksctl unmount -b "$real_dev" 2>/dev/null ||
+            echo "note: device already detached (board rebooted), nothing to unmount"
         break
     fi
 done
