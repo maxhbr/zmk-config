@@ -23,7 +23,8 @@ west_build() {
         -- \
         -DZMK_CONFIG="$CONFIG" \
         -DSHIELD="$shield" \
-        -DZMK_EXTRA_MODULES="$ROOT"
+        -DZMK_EXTRA_MODULES="$ROOT" \
+        -DZephyr_DIR="${ROOT}/zmk-workspace/zephyr/share/zephyr-package/cmake"
     )
     echo "firmware image: $build_dir/zephyr/zmk.uf2"
 }
