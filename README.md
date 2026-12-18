@@ -17,6 +17,8 @@ shields.
   CI builds via the matching reusable workflow (`.github/workflows/build.yml`).
 - Boards live in `boards/shields/`, the build matrix in `build.yaml`,
   shared keyboard config in `config/`.
+- Tasks are defined in the `justfile` (see `just --list`), with the
+  implementing scripts under `scripts/`.
 - The keymap expects a **NEO 2.0** layout configured on the host OS — the
   firmware sends standard HID codes at NEO physical positions, so the host
   layout must be NEO for the printed legends to match.
@@ -33,18 +35,20 @@ Push to GitHub; the *Build ZMK firmware* workflow builds everything in
 `build.yaml` and uploads the `firmware` artifact. Then download:
 
 ```console
-$ ./script.sh download     # needs the gh CLI; waits for the last run, downloads into firmware/
+$ just download     # needs the gh CLI; waits for the last run, downloads into firmware/
 ```
 
 ### Locally
 
-Requirements: `west` (as `west-arm`), the Zephyr ARM toolchain, CMake/Ninja,
-`dtc`, and `gh` for the download path. Init once, then build per half:
+Requirements: `just`, `west`, the Zephyr ARM toolchain, CMake/Ninja,
+`dtc`, and `gh` for the download path (if your `west` binary is named
+`west-arm`, run `just` with `WEST=west-arm`). Init once, then build per
+half:
 
 ```console
-$ ./script.sh init                                        # west workspace in zmk-workspace/
-$ ./script.sh build seeeduino_xiao_ble mykeeb_v7a5_left    # → mykeeb_v7a5_left-seeeduino_xiao_ble-build/
-$ ./script.sh build seeeduino_xiao_ble mykeeb_v7a5_right
+$ just init                                              # west workspace in zmk-workspace/
+$ just build seeeduino_xiao_ble mykeeb_v7a5_left    # → zmk-workspace/mykeeb_v7a5_left-seeeduino_xiao_ble-build/
+$ just build seeeduino_xiao_ble mykeeb_v7a5_right
 ```
 
 The firmware image is `<build-dir>/zephyr/zmk.uf2` per half.
@@ -70,12 +74,13 @@ Manual steps:
    need a working keyboard, so the reset button is the reliable route.
 2. Copy the matching `zmk.uf2` to the drive; the board reboots when done.
 
-Automated (waits for the `XIAO-SENSE` drive, mounts, copies — paths are
-relative to your current directory):
+Automated (waits for the `XIAO-SENSE` drive, mounts, copies, unmounts;
+recipes run from the repo root regardless of your current directory):
 
 ```console
-$ ./script.sh flash firmware/mykeeb_v7a5_left-seeeduino_xiao_ble-zmk.uf2
-# or: ./script.sh flash --download <filename>   (download from CI into firmware/, then flash)
+$ just flash firmware/mykeeb_v7a5_left-seeeduino_xiao_ble-zmk.uf2
+# or: just flash --download <filename>   (download from CI into firmware/, then flash)
+# or: just flash --build <filename>      (rebuild from source, then flash)
 ```
 
 Repeat for the right half with the right file.
